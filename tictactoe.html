@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh; background: #1a1a2e; color: #eee;
+    flex-direction: column; gap: 24px;
+  }
+  h1 { font-size: 2rem; letter-spacing: 2px; }
+  #status {
+    font-size: 1.25rem; min-height: 1.5em;
+    transition: color 0.3s;
+  }
+  #board {
+    display: grid; grid-template-columns: repeat(3, 120px);
+    grid-template-rows: repeat(3, 120px); gap: 6px;
+  }
+  .cell {
+    background: #16213e; border: none; border-radius: 8px;
+    font-size: 3rem; font-weight: 700; color: #eee;
+    cursor: pointer; transition: background 0.2s, transform 0.1s;
+  }
+  .cell:hover:not(.taken) { background: #1a1a40; transform: scale(1.05); }
+  .cell.x { color: #e94560; }
+  .cell.o { color: #0f3460; }
+  .cell.win { background: #e9456033; }
+  #restart {
+    padding: 12px 32px; font-size: 1rem; border: 2px solid #e94560;
+    background: transparent; color: #e94560; border-radius: 8px;
+    cursor: pointer; transition: background 0.2s;
+  }
+  #restart:hover { background: #e9456022; }
+  #score { display: flex; gap: 32px; font-size: 1.1rem; }
+  #score span { opacity: 0.8; }
+</style>
+</head>
+<body>
+<h1>Tic Tac Toe</h1>
+<div id="score">
+  <span>X: <strong id="sx">0</strong></span>
+  <span>O: <strong id="so">0</strong></span>
+  <span>Draw: <strong id="sd">0</strong></span>
+</div>
+<div id="status">X's turn</div>
+<div id="board"></div>
+<button id="restart">New Game</button>
+
+<script>
+const board = document.getElementById('board');
+const status = document.getElementById('status');
+const restartBtn = document.getElementById('restart');
+const scoreX = document.getElementById('sx');
+const scoreO = document.getElementById('so');
+const scoreD = document.getElementById('sd');
+
+const wins = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+let cells, state, turn, over;
+let scores = { X: 0, O: 0, D: 0 };
+
+function init() {
+  board.innerHTML = '';
+  state = Array(9).fill('');
+  turn = 'X';
+  over = false;
+  status.textContent = "X's turn";
+  status.style.color = '#eee';
+  cells = [];
+  for (let i = 0; i < 9; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'cell';
+    btn.addEventListener('click', () => play(i));
+    board.appendChild(btn);
+    cells.push(btn);
+  }
+}
+
+function play(i) {
+  if (over || state[i]) return;
+  state[i] = turn;
+  cells[i].textContent = turn;
+  cells[i].classList.add(turn.toLowerCase(), 'taken');
+
+  const winLine = checkWin(turn);
+  if (winLine) {
+    over = true;
+    status.textContent = `${turn} wins!`;
+    status.style.color = turn === 'X' ? '#e94560' : '#0f3460';
+    winLine.forEach(j => cells[j].classList.add('win'));
+    scores[turn]++;
+    updateScore();
+    return;
+  }
+  if (state.every(c => c)) {
+    over = true;
+    status.textContent = "It's a draw!";
+    status.style.color = '#888';
+    scores.D++;
+    updateScore();
+    return;
+  }
+  turn = turn === 'X' ? 'O' : 'X';
+  status.textContent = `${turn}'s turn`;
+}
+
+function checkWin(p) {
+  return wins.find(line => line.every(i => state[i] === p)) || null;
+}
+
+function updateScore() {
+  scoreX.textContent = scores.X;
+  scoreO.textContent = scores.O;
+  scoreD.textContent = scores.D;
+}
+
+restartBtn.addEventListener('click', init);
+init();
+</script>
+</body>
+</html>
